@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 câu hỏi Vectơ Oxyz</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5fb;color:#18243a;margin:0;padding:16px}
+main{max-width:760px;margin:auto}
+header,.panel{background:white;padding:20px;border-radius:16px;margin-bottom:15px;box-shadow:0 3px 12px #17255412}
+h1{font-size:25px;color:#2457a7;margin-top:0}
+h2{font-size:19px}
+.muted{color:#68758b;font-size:14px}
+.progress{height:10px;background:#e6ebf3;border-radius:20px;overflow:hidden}
+#bar{height:100%;background:#3478db;width:0%;transition:.2s}
+.option{display:block;width:100%;text-align:left;padding:14px;margin:9px 0;border:1px solid #d6deeb;border-radius:10px;background:white;font-size:16px;cursor:pointer;color:#18243a}
+.option:hover{border-color:#3478db}
+.option:disabled{cursor:default}
+.correct{background:#e5f8eb;border-color:#24934d;color:#17632f}
+.wrong{background:#fff0ed;border-color:#d64c40;color:#a52d24}
+button.action{background:#2866c5;color:white;border:0;padding:13px 19px;border-radius:10px;font-size:15px;cursor:pointer;margin:5px}
+button:disabled{opacity:.4}
+#feedback{padding:15px;border-radius:10px;background:#f0f4fa;margin-top:15px;line-height:1.7}
+.formula{background:#eaf2ff;padding:12px;border-radius:9px;margin-top:9px}
+.hidden{display:none}
+.tag{display:inline-block;background:#e8efff;color:#2457a7;padding:5px 9px;border-radius:20px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>📐 100 câu hỏi Vectơ Oxyz</h1>
+<p>Ôn tập siêu cơ bản – Học công thức – Luyện tập – Tự chấm điểm</p>
+<p class="muted">Dành cho người mới bắt đầu học vectơ trong không gian.</p>
+<div class="tag">100 câu hỏi</div>
+<div class="tag">4 lựa chọn</div>
+<div class="tag">Có giải thích</div>
+</header>
+
+<section class="panel">
+<h2>📚 Công thức cần nhớ</h2>
+<p><b>1. Tọa độ vectơ AB</b></p>
+<div class="formula">AB = (xB − xA; yB − yA; zB − zA)</div>
+<p><b>2. Độ dài vectơ</b></p>
+<div class="formula">|u| = √(a² + b² + c²)</div>
+<p><b>3. Cộng vectơ</b></p>
+<div class="formula">(a;b;c) + (d;e;f) = (a+d;b+e;c+f)</div>
+<p><b>4. Trừ vectơ</b></p>
+<div class="formula">(a;b;c) − (d;e;f) = (a−d;b−e;c−f)</div>
+<p><b>5. Hình bình hành ABCD</b></p>
+<div class="formula">D = A + C − B</div>
+<p><b>6. Đường chéo hình hộp chữ nhật</b></p>
+<div class="formula">d = √(a² + b² + c²)</div>
+</section>
+
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:10px">
+<b id="progressText">Câu 1/100</b>
+<b id="score">Điểm: 0</b>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<p class="muted" id="category"></p>
+<h2 id="question"></h2>
+<div id="options"></div>
+<div id="feedback" class="hidden"></div>
+<button class="action" id="next" disabled onclick="nextQuestion()">Câu tiếp theo →</button>
+</section>
+
+<section class="panel">
+<h2>📊 Kết quả học tập</h2>
+<p id="result">Bạn chưa hoàn thành bài kiểm tra.</p>
+<button class="action" onclick="restart()">🔄 Làm lại từ đầu</button>
+</section>
+</main>
+
+<script>
+const questions=[];
+const fmt=v=>'('+v.join('; ')+')';
+const add=(title,correct,wrong,explain,formula,category)=>{
+  let opts=[...new Set([correct,...wrong])].slice(0,4);
+  while(opts.length<4) opts.push('Đáp án khác');
+  // Trộn đáp án
+  for(let i=opts.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [opts[i],opts[j]]=[opts[j],opts[i]];
+  }
+  questions.push({
+    title,correct,opts,explain,formula,category
+  });
+};
+
+// PHẦN 1: TỌA ĐỘ VECTƠ AB (20 CÂU)
+for(let i=0;i<20;i++){
+  let A=[i%5-2,Math.floor(i/5)-2,i%4-1];
+  let B=[A[0]+(i%3+1),A[1]+(i%4+1),A[2]+(i%5+1)];
+  let v=B.map((x,k)=>x-A[k]);
+  let correct=fmt(v);
+  let wrong=[
+    fmt(v.map(x=>-x)),
+    fmt(A.map((x,k)=>x+B[k])),
+    fmt(B)
+  ];
+  add(`Cho A${fmt(A)}, B${fmt(B)}. Tọa độ vectơ AB là?`,correct,wrong,
+  `Ta lấy tọa độ điểm B trừ tọa độ điểm A theo từng thành phần. Kết quả là ${correct}.`,
+  'AB = (xB−xA; yB−yA; zB−zA)',
+  'Tọa độ vectơ');
+}
+
+// PHẦN 2: ĐỘ DÀI VECTƠ (20 CÂU)
+const triples=[
+ [3,4,0],[1,2,2],[2,3,6],[2,2,1],[6,8,0],
+ [1,4,8],[4,4,7],[2,6,3],[3,4,12],[5,12,0],
+ [2,4,4],[4,3,12],[6,6,3],[1,6,2],[8,6,0],
+ [3,6,6],[4,12,3],[2,9,6],[6,2,3],[5,5,5]
+];
+for(let i=0;i<20;i++){
+ let v=triples[i];
+ let n=Math.sqrt(v.reduce((s,x)=>s+x*x,0));
+ let correct=Number.isInteger(n)?String(n):n.toFixed(2);
+ let wrong=[String(v[0]+v[1]+v[2]),String(Math.abs(v[0]*v[1]*v[2])),String(n+2)];
+ add(`Cho vectơ u = ${fmt(v)}. Độ dài của vectơ u bằng bao nhiêu?`,
+ correct,wrong,
+ `Bình phương từng tọa độ rồi cộng lại: ${v[0]}² + ${v[1]}² + ${v[2]}² = ${v.reduce((s,x)=>s+x*x,0)}. Lấy căn bậc hai được ${correct}.`,
+ '|u| = √(a²+b²+c²)',
+ 'Độ dài vectơ');
+}
+
+// PHẦN 3: CỘNG VÀ TRỪ VECTƠ (20 CÂU)
+for(let i=0;i<20;i++){
+ let u=[i%5+1,i%4+1,i%3+1];
+ let v=[i%3+2,i%5+1,i%4+2];
+ let sub=i%2===1;
+ let ans=u.map((x,k)=>sub?x-v[k]:x+v[k]);
+ let correct=fmt(ans);
+ let wrong=[
+ fmt(u.map((x,k)=>sub?x+v[k]:x-v[k])),
+ fmt(u),
+ fmt(v)
+ ];
+ add(`Cho u = ${fmt(u)}, v = ${fmt(v)}. Tính ${sub?'u − v':'u + v'}.`,
+ correct,wrong,
+ `Thực hiện ${sub?'phép trừ':'phép cộng'} các tọa độ tương ứng: ${fmt(u)} ${sub?'−':'+'} ${fmt(v)} = ${correct}.`,
+ sub?'u − v = (a−d;b−e;c−f)':'u + v = (a+d;b+e;c+f)',
+ 'Phép toán vectơ');
+}
+
+// PHẦN 4: HÌNH BÌNH HÀNH (20 CÂU)
+for(let i=0;i<20;i++){
+ let A=[i%4,Math.floor(i/4),i%3];
+ let B=[A[0]+2,A[1]+1,A[2]+1];
+ let C=[A[0]+3,A[1]+4,A[2]+2];
+ let D=A.map((x,k)=>x+C[k]-B[k]);
+ let correct=fmt(D);
+ let wrong=[
+ fmt(A.map((x,k)=>x+B[k]-C[k])),
+ fmt(A.map((x,k)=>x+B[k]+C[k])),
+ fmt(B)
+ ];
+ add(`Cho hình bình hành ABCD có A${fmt(A)}, B${fmt(B)}, C${fmt(C)}. Tìm tọa độ D.`,
+ correct,wrong,
+ `Trong hình bình hành, hai đường chéo có cùng trung điểm. Vì vậy A + C = B + D. Suy ra D = A + C − B = ${correct}.`,
+ 'D = A + C − B',
+ 'Hình bình hành');
+}
+
+// PHẦN 5: HÌNH HỘP CHỮ NHẬT (20 CÂU)
+const sizes=[
+ [1,2,2],[2,3,6],[3,4,12],[2,2,2],[1,4,8],
+ [3,6,2],[4,4,7],[5,12,0],[2,5,14],[6,8,0],
+ [2,6,9],[3,4,4],[4,6,12],[1,3,6],[5,5,5],
+ [2,8,6],[6,6,3],[4,3,12],[3,9,12],[8,6,0]
+];
+for(let i=0;i<20;i++){
+ let [a,b,c]=sizes[i];
+ let n=Math.sqrt(a*a+b*b+c*c);
+ let correct=Number.isInteger(n)?String(n):n.toFixed(2);
+ add(`Hình hộp chữ nhật có ba kích thước lần lượt là ${a}, ${b}, ${c}. Độ dài đường chéo không gian bằng bao nhiêu?`,
+ correct,
+ [String(a+b+c),String(a*b*c),String(n+1)],
+ `Áp dụng định lý Pythagore trong không gian: d² = ${a}² + ${b}² + ${c}² = ${a*a+b*b+c*c}. Do đó d = ${correct}.`,
+ 'd = √(a²+b²+c²)',
+ 'Hình hộp chữ nhật');
+}
+
+let index=0,score=0,answered=0,locked=false;
+const $=id=>document.getElementById(id);
+
+function show(){
+ locked=false;
+ const q=questions[index];
+ $('progressText').textContent=`Câu ${index+1}/100`;
+ $('score').textContent=`Điểm: ${score}`;
+ $('bar').style.width=(index/100*100)+'%';
+ $('category').textContent='Chủ đề: '+q.category;
+ $('question').textContent=q.title;
+ $('options').innerHTML='';
+ $('feedback').classList.add('hidden');
+ $('next').disabled=true;
+ $('next').textContent=index===99?'Xem kết quả':'Câu tiếp theo →';
+ q.opts.forEach((o,i)=>{
+   let b=document.createElement('button');
+   b.className='option';
+   b.textContent=String.fromCharCode(65+i)+'. '+o;
+   b.onclick=()=>choose(o,b);
+   $('options').appendChild(b);
+ });
+}
+
+function choose(value,button){
+ if(locked)return;
+ locked=true;
+ answered++;
+ const q=questions[index];
+ const correct=value===q.correct;
+ if(correct)score++;
+ document.querySelectorAll('.option').forEach(b=>{
+   b.disabled=true;
+   if(b.textContent.endsWith(q.correct))b.classList.add('correct');
+ });
+ if(!correct)button.classList.add('wrong');
+ $('score').textContent=`Điểm: ${score}`;
+ $('feedback').classList.remove('hidden');
+ $('feedback').innerHTML=`
+ <h3>${correct?'✅ Chính xác!':'❌ Chưa chính xác!'}</h3>
+ <b>Đáp án đúng: ${q.correct}</b>
+ <p><b>Giải thích:</b> ${q.explain}</p>
+ <div class="formula"><b>⚡ Công thức cần nhớ:</b><br>${q.formula}</div>
+ ${correct?'Bạn đã nắm được dạng bài này!':'Hãy đọc lại lời giải và ghi nhớ cách áp dụng công thức nhé.'}
+ `;
+ $('next').disabled=false;
+ $('bar').style.width=((index+1)/100*100)+'%';
+}
+
+function nextQuestion(){
+ if(!locked)return;
+ if(index<99){
+  index++;
+  show();
+ }else{
+  finish();
+ }
+}
+
+function finish(){
+ $('question').textContent='🎉 Bạn đã hoàn thành 100 câu!';
+ $('category').textContent='Kết quả cuối cùng';
+ $('options').innerHTML='';
+ $('feedback').classList.add('hidden');
+ $('next').disabled=true;
+ $('bar').style.width='100%';
+ $('result').innerHTML=`
+ <b>Bạn trả lời đúng ${score}/100 câu.</b><br>
+ Tỷ lệ chính xác: ${score}%.<br>
+ ${score>=90?'Xuất sắc! Bạn đã rất vững kiến thức.':
+ score>=70?'Khá tốt! Hãy ôn thêm các câu sai.':
+ score>=50?'Cố gắng thêm nhé! Hãy xem lại bảng công thức.':
+ 'Bạn nên học lại từng công thức và luyện tập thêm.'}
+ `;
+}
+
+function restart(){
+ index=0;score=0;answered=0;locked=false;
+ $('result').textContent='Bạn chưa hoàn thành bài kiểm tra.';
+ // Giữ nguyên bộ câu hỏi, xáo trộn thứ tự đáp án ở lượt mới
+ questions.forEach(q=>{
+   q.opts.sort(()=>Math.random()-.5);
+ });
+ show();
+}
+show();
+</script>
+</body>
+</html>
